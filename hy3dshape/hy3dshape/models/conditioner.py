@@ -130,6 +130,23 @@ class DinoImageEncoder(ImageEncoder):
     mean = [0.485, 0.456, 0.406]
     std = [0.229, 0.224, 0.225]
 
+    # transformers 5 renamed the Dinov2 attention layers; the Hunyuan checkpoints use the old names
+    ATTENTION_RENAMES = {
+        'attention.attention.query': 'attention.q_proj',
+        'attention.attention.key': 'attention.k_proj',
+        'attention.attention.value': 'attention.v_proj',
+        'attention.output.dense': 'attention.o_proj',
+    }
+
+    def _load_from_state_dict(self, state_dict, prefix, *args, **kwargs):
+        if hasattr(self.model.encoder.layer[0].attention, 'q_proj'):
+            for key in list(state_dict.keys()):
+                for old, new in self.ATTENTION_RENAMES.items():
+                    if old in key:
+                        state_dict[key.replace(old, new)] = state_dict.pop(key)
+                        break
+        super()._load_from_state_dict(state_dict, prefix, *args, **kwargs)
+
 
 class DinoImageEncoderMV(DinoImageEncoder):
     def __init__(
