@@ -170,6 +170,31 @@ ComfyUI/
 
 ---
 
+## Optional: mesh QA before UV wrapping
+
+[Mesh_Generation_With_QA.json](example_workflows/Mesh_Generation_With_QA.json)
+adds a geometry report and an explicit gate between shape postprocessing and
+UV wrapping/export. It requires the optional
+[ComfyUI Mesh Repair](https://github.com/alphadl/ComfyUI-MeshRepair) node pack.
+Install that pack's requirements using ComfyUI's Python, restart, then select
+your input image and installed shape/VAE checkpoints in the workflow.
+
+The example inspects a copy and saves the report under `output/meshrepair/`
+before Gate runs. A failed check blocks the following nodes. An incomplete
+search or another review reason produces `needs_review`; continuing requires
+an explicit override and a review note, and preserves that verdict. A second
+report records the gate decision when it passes. The default contract requires
+closed triangle geometry; adjust it for the intended object.
+
+Inspection is independent of repair. If exact cleanup or orientation is wanted,
+replace Inspect with the pack's Geometry Cleanup node. Keep it before UV and
+texturing: cleanup rejects textures, UVs, colors and custom vertex/face attributes,
+and does not fill holes or delete connected components.
+
+See [the workflow notes](example_workflows/Mesh_Generation_With_QA.md) for the
+API prompt, validation scope and model-free geometry example. This optional
+workflow does not change the wrapper's existing dependencies or workflows.
+
 ## 🙏 Acknowledgements
 
 * **[kijai](https://github.com/kijai/ComfyUI-Hunyuan3DWrapper)** — Original wrapper developer for Hunyuan3D v2.0

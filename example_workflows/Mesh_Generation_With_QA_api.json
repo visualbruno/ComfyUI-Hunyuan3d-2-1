@@ -1,0 +1,127 @@
+{
+  "1": {
+    "class_type": "Hy3D21LoadImageWithTransparency",
+    "inputs": {
+      "image": "choose_input.png"
+    }
+  },
+  "2": {
+    "class_type": "Hy3D21MeshGenerator",
+    "inputs": {
+      "model": "hunyuan3d-dit-v2-1.ckpt",
+      "steps": 25,
+      "guidance_scale": 5.0,
+      "seed": 42,
+      "attention_mode": "sdpa",
+      "image": [
+        "1",
+        2
+      ]
+    }
+  },
+  "3": {
+    "class_type": "Hy3D21VAELoader",
+    "inputs": {
+      "model_name": "hunyuan3d-vae-v2-1.ckpt"
+    }
+  },
+  "4": {
+    "class_type": "Hy3D21VAEDecode",
+    "inputs": {
+      "box_v": 1.01,
+      "octree_resolution": 256,
+      "num_chunks": 8000,
+      "mc_level": 0.0,
+      "mc_algo": "mc",
+      "enable_flash_vdm": true,
+      "force_offload": true,
+      "latents": [
+        "2",
+        0
+      ],
+      "vae": [
+        "3",
+        0
+      ]
+    }
+  },
+  "5": {
+    "class_type": "Hy3D21PostprocessMesh",
+    "inputs": {
+      "remove_floaters": true,
+      "remove_degenerate_faces": true,
+      "reduce_faces": true,
+      "max_facenum": 40000,
+      "smooth_normals": false,
+      "trimesh": [
+        "4",
+        0
+      ]
+    }
+  },
+  "6": {
+    "class_type": "MeshRepairInspect",
+    "inputs": {
+      "contract_json": "{\"require_closed\": true}",
+      "trimesh": [
+        "5",
+        0
+      ]
+    }
+  },
+  "7": {
+    "class_type": "MeshRepairSaveReport",
+    "inputs": {
+      "filename_prefix": "hunyuan_before_gate",
+      "report": [
+        "6",
+        1
+      ]
+    }
+  },
+  "8": {
+    "class_type": "MeshRepairGate",
+    "inputs": {
+      "allow_needs_review": false,
+      "review_note": "",
+      "trimesh": [
+        "6",
+        0
+      ],
+      "report": [
+        "7",
+        0
+      ]
+    }
+  },
+  "9": {
+    "class_type": "Hy3D21MeshUVWrap",
+    "inputs": {
+      "trimesh": [
+        "8",
+        0
+      ]
+    }
+  },
+  "10": {
+    "class_type": "Hy3D21ExportMesh",
+    "inputs": {
+      "filename_prefix": "3D/Hunyuan_QA",
+      "file_format": "glb",
+      "trimesh": [
+        "9",
+        0
+      ]
+    }
+  },
+  "11": {
+    "class_type": "MeshRepairSaveReport",
+    "inputs": {
+      "filename_prefix": "hunyuan_gate_decision",
+      "report": [
+        "8",
+        1
+      ]
+    }
+  }
+}
