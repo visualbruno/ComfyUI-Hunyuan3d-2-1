@@ -51,10 +51,23 @@ commit `b93761b8c1d48e92d58280fe286d023603df71f7`, including the
 `Hy3D21MeshGenerator` name and the export node's three outputs. It does not need
 the optional Meshlib decimator.
 
-From a sibling checkout of ComfyUI Mesh Repair:
+From the root of a sibling checkout of ComfyUI Mesh Repair, run the validator
+on this wrapper's files directly. The pack's standalone validator reads its
+own copies by default.
 
 ```sh
-python examples/validate_workflows.py --hunyuan-node-source ../ComfyUI-Hunyuan3d-2-1/nodes.py
+python - <<'PY'
+import json
+from pathlib import Path
+from examples.validate_workflows import node_contracts, validate_ui, validate_prompt
+
+wrapper = Path("../ComfyUI-Hunyuan3d-2-1")
+workflows = wrapper / "example_workflows"
+contracts = node_contracts(wrapper / "nodes.py")
+validate_ui(json.loads((workflows / "Mesh_Generation_With_QA.json").read_text()), contracts)
+validate_prompt(json.loads((workflows / "Mesh_Generation_With_QA_api.json").read_text()), contracts)
+print("Wrapper workflow and API prompt match the node contracts")
+PY
 python -m unittest discover -s tests -v
 python examples/run_geometry_demo.py --output demo-output
 ```
